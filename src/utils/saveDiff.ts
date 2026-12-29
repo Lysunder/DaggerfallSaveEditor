@@ -25,6 +25,8 @@ export interface Change {
   record?: RecordRef;
   /** For a removed item: equipTable slots that held it before, restored together with it. */
   equipSlots?: number[];
+  /** Another value saved alongside this one that has to be reverted with it. */
+  linked?: { path: PathSegment[]; before: unknown };
 }
 
 /** Arrays whose elements are matched by an identity key instead of by position. */
@@ -151,11 +153,23 @@ const foldEquipmentSlots = (changes: Change[]): Change[] => {
   });
 };
 
+const CAREER = 'playerData.playerEntity.careerTemplate';
+
+/** The spell point multiplier is saved as a name and as a number; shows them as one change. */
+const foldSpellPointMultiplier = (changes: Change[]): Change[] => {
+  const at = (field: string) => changes.find((change) => propertyPath(change.path) === `${CAREER}.${field}`);
+  const name = at('SpellPointMultiplier');
+  const value = at('SpellPointMultiplierValue');
+  if (!name || !value) return changes;
+  name.linked = { path: value.path, before: value.before };
+  return changes.filter((change) => change !== value);
+};
+
 export const diffSave = (before: unknown, after: unknown): Change[] => {
   if (before === after || !before || !after) return [];
   const out: Change[] = [];
   walk(before, after, [], 'save', undefined, out);
-  return foldEquipmentSlots(out.filter((change) => !IGNORED_SAVE_PROPERTIES.has(change.path[0] as string)));
+  return foldSpellPointMultiplier(foldEquipmentSlots(out.filter((change) => !IGNORED_SAVE_PROPERTIES.has(change.path[0] as string))));
 };
 
 export const diffFaction = (before: unknown, after: unknown): Change[] => {

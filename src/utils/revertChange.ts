@@ -16,6 +16,11 @@ const resolve = (root: any, path: PathSegment[]) => path.reduce(step, root);
 const indexOfKey = (array: any[], segment: { key: string; value: string | number }) =>
   array.findIndex((element) => element?.[segment.key] === segment.value);
 
+const restore = (parent: any, property: string | number, before: unknown) => {
+  if (before === undefined) delete parent[property];
+  else parent[property] = before;
+};
+
 export interface RevertResult {
   /** False when the path no longer exists (e.g. its parent was removed), so nothing changed. */
   applied: boolean;
@@ -36,8 +41,13 @@ export const revertChange = (draft: any, baseline: any, change: Change): RevertR
 
   if (change.kind === 'changed') {
     if (typeof last === 'object') return result;
-    if (change.before === undefined) delete parent[last];
-    else parent[last] = change.before;
+    restore(parent, last, change.before);
+    if (change.linked) {
+      const { path, before } = change.linked;
+      const linkedParent = resolve(draft, path.slice(0, -1));
+      const linkedLast = path[path.length - 1];
+      if (linkedParent != null && typeof linkedLast !== 'object') restore(linkedParent, linkedLast, before);
+    }
     result.applied = true;
     return result;
   }
