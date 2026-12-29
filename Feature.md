@@ -36,6 +36,8 @@
 - **Special Abilities**: Toggle advantages/disadvantages such as Acute Hearing, Athleticism, Adrenaline Rush, Damage from Sunlight/Holy Places, and No Regen Spell Points.
 - **Tolerances & Immunities**: Modify character tolerances (Normal, Immune, Resistant, Low Tolerance, Critical Weakness) for Paralysis, Magic, Poison, Fire, Frost, Shock, and Disease.
 - **Magic Abilities**: Configure Spell Absorption, Magicka Regeneration, and Rapid Healing conditions (e.g., In Light, In Darkness, In Water, Always).
+- **Spell Point Multiplier**: Choose how much magicka the character gets from Intelligence (0.5× to 3×), with the resulting maximum shown.
+- **Bonus / Phobia**: Set a damage bonus or phobia against undead, daedra, humanoids and animals.
 - **Equipment Restrictions**: Toggle forbidden materials (Iron, Steel, Daedric, etc.), forbidden armor types, and forbidden shields.
 - **Progression Modifiers**: Edit the Skill Advancement Multiplier and Hit Points Per Level.
 
@@ -78,6 +80,12 @@
 ---
 
 ## Changelog
+
+### Version 1.0.12
+
+✨ **New Features & Improvements:**
+- **Spell Point Multiplier**: Change the class's spell point multiplier (0.5× to 3× Intelligence) in Career & Advantages.
+- **Bonus / Phobia**: Set a damage bonus or phobia against undead, daedra, humanoids and animals.
 
 ### Version 1.0.11
 

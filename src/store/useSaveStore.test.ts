@@ -82,6 +82,44 @@ describe('guild memberships', () => {
   });
 });
 
+describe('career modifiers', () => {
+  const loadWithCareer = () => {
+    const data = makeSave();
+    Object.assign(data.playerData.playerEntity.careerTemplate, {
+      SpellPointMultiplier: 'Times_0_50', SpellPointMultiplierValue: 0.5, UndeadAttackModifier: 'Normal',
+    });
+    store().loadSaveData({ filePath: 'A/SaveData.txt', data, factionData: null, questData: null, notebookData: null, saveInfo: null });
+  };
+  const career = () => store().saveData!.playerData.playerEntity.careerTemplate!;
+  const labels = () => unsaved().map((change) => labelChange(change));
+
+  it('sets and reverts the spell point multiplier name and number together', () => {
+    loadWithCareer();
+    store().setSpellPointMultiplier('Times_1_75');
+    expect(career()).toMatchObject({ SpellPointMultiplier: 'Times_1_75', SpellPointMultiplierValue: 1.75 });
+    expect(labels()).toEqual([
+      { section: 'Career & Advantages', label: 'Spell Point Multiplier', before: '0.5 × INT', after: '1.75 × INT' },
+    ]);
+    store().revertChange(unsaved()[0]);
+    expect(career()).toMatchObject({ SpellPointMultiplier: 'Times_0_50', SpellPointMultiplierValue: 0.5 });
+    expect(unsaved()).toEqual([]);
+  });
+
+  it('ignores a multiplier DFU does not have', () => {
+    loadWithCareer();
+    store().setSpellPointMultiplier('Times_9_00');
+    expect(unsaved()).toEqual([]);
+  });
+
+  it('labels a bonus or phobia by enemy type', () => {
+    loadWithCareer();
+    store().updateCareerField('UndeadAttackModifier', 'Phobia');
+    expect(labels()).toEqual([
+      { section: 'Career & Advantages', label: 'Attack against Undead', before: 'Normal', after: 'Phobia' },
+    ]);
+  });
+});
+
 describe('status effects', () => {
   const loadWithEffects = () => {
     const data = makeSave();

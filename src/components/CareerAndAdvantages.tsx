@@ -11,21 +11,28 @@ import {
   MenuItem,
   InputLabel,
   FormControl,
+  FormHelperText,
   FormGroup,
   type SelectChangeEvent
 } from '@mui/material';
 import { useSaveStore, type DFCareer, DAGGERFALL_SKILLS } from '../store/useSaveStore';
-import { CAREER_FLAG_FIELDS, formatFlags, parseFlags } from '../data/dfuEnums';
+import {
+  ATTACK_MODIFIER_FIELDS, CAREER_FLAG_FIELDS, SPELL_POINT_MULTIPLIERS, attackModifierName, formatFlags, parseFlags,
+} from '../data/dfuEnums';
+import { maxVitals } from '../data/statusEffects';
 
 export const CareerAndAdvantages: React.FC = () => {
   const saveData = useSaveStore((state) => state.saveData);
   const updateCareerField = useSaveStore((state) => state.updateCareerField);
+  const setSpellPointMultiplier = useSaveStore((state) => state.setSpellPointMultiplier);
 
   if (!saveData?.playerData?.playerEntity?.careerTemplate) {
     return null;
   }
 
   const career = saveData.playerData.playerEntity.careerTemplate;
+  // The game uses the number, so it decides what's shown. Anything else (e.g. from a mod) gets its own entry.
+  const spellPoints = SPELL_POINT_MULTIPLIERS.find((entry) => entry.multiplier === career.SpellPointMultiplierValue);
 
   const handleNumberChange = (field: keyof DFCareer) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = parseFloat(e.target.value);
@@ -192,7 +199,25 @@ export const CareerAndAdvantages: React.FC = () => {
           <Grid size={12}>
             <Typography variant="subtitle1" gutterBottom sx={{ mt: 2 }}>Magic Abilities</Typography>
             <Grid container spacing={2}>
-              <Grid size={{ xs: 12, sm: 4 }}>
+              <Grid size={{ xs: 12, sm: 3 }}>
+                <FormControl fullWidth size="small">
+                  <InputLabel>Spell Point Multiplier</InputLabel>
+                  <Select
+                    value={spellPoints?.name ?? 'other'}
+                    label="Spell Point Multiplier"
+                    onChange={(e) => setSpellPointMultiplier(e.target.value)}
+                  >
+                    {!spellPoints && (
+                      <MenuItem value="other" disabled>{career.SpellPointMultiplierValue ?? 'Not set'}</MenuItem>
+                    )}
+                    {SPELL_POINT_MULTIPLIERS.map(({ name, multiplier }) => (
+                      <MenuItem key={name} value={name}>{multiplier.toFixed(2)} × Intelligence</MenuItem>
+                    ))}
+                  </Select>
+                  <FormHelperText>Maximum magicka: {maxVitals(saveData.playerData.playerEntity).magicka}</FormHelperText>
+                </FormControl>
+              </Grid>
+              <Grid size={{ xs: 12, sm: 3 }}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Spell Absorption</InputLabel>
                   <Select value={career.SpellAbsorption || 'None'} label="Spell Absorption" onChange={handleSelectChange('SpellAbsorption')}>
@@ -203,7 +228,7 @@ export const CareerAndAdvantages: React.FC = () => {
                   </Select>
                 </FormControl>
               </Grid>
-              <Grid size={{ xs: 12, sm: 4 }}>
+              <Grid size={{ xs: 12, sm: 3 }}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Regeneration</InputLabel>
                   <Select value={career.Regeneration || 'None'} label="Regeneration" onChange={handleSelectChange('Regeneration')}>
@@ -215,7 +240,7 @@ export const CareerAndAdvantages: React.FC = () => {
                   </Select>
                 </FormControl>
               </Grid>
-              <Grid size={{ xs: 12, sm: 4 }}>
+              <Grid size={{ xs: 12, sm: 3 }}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Rapid Healing</InputLabel>
                   <Select value={career.RapidHealing || 'None'} label="Rapid Healing" onChange={handleSelectChange('RapidHealing')}>
@@ -226,6 +251,28 @@ export const CareerAndAdvantages: React.FC = () => {
                   </Select>
                 </FormControl>
               </Grid>
+            </Grid>
+          </Grid>
+
+          {/* Bonus / phobia by enemy type */}
+          <Grid size={12}>
+            <Typography variant="subtitle1" sx={{ mt: 2 }}>Bonus / Phobia Against Enemies</Typography>
+            <Typography variant="body2" color="text.secondary" gutterBottom>
+              A bonus adds your level to the damage you deal to that enemy type; a phobia subtracts it.
+            </Typography>
+            <Grid container spacing={2} sx={{ mt: 1 }}>
+              {ATTACK_MODIFIER_FIELDS.map(({ field, label }) => (
+                <Grid size={{ xs: 12, sm: 3 }} key={field}>
+                  <FormControl fullWidth size="small">
+                    <InputLabel>{label}</InputLabel>
+                    <Select value={attackModifierName(career[field]) ?? 'Normal'} label={label} onChange={handleSelectChange(field)}>
+                      <MenuItem value="Normal">Normal</MenuItem>
+                      <MenuItem value="Bonus">Bonus</MenuItem>
+                      <MenuItem value="Phobia">Phobia</MenuItem>
+                    </Select>
+                  </FormControl>
+                </Grid>
+              ))}
             </Grid>
           </Grid>
 

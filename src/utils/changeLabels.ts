@@ -3,6 +3,7 @@ import { REGION_NAMES } from '../data/regions';
 import { guildName } from '../data/guilds';
 import { crimeLabel, crimeName, punishmentLabel } from '../data/legal';
 import { describeAffliction, type EffectBundle } from '../data/statusEffects';
+import { ATTACK_MODIFIER_FIELDS, SPELL_POINT_MULTIPLIERS } from '../data/dfuEnums';
 import { formatGameTime } from './daggerfallDate';
 import { propertyPath, type Change } from './saveDiff';
 
@@ -87,6 +88,15 @@ export const labelChange = (change: Change, context: LabelContext = {}): ChangeL
     return { section: 'Stats & Skills', label: spacedName(field), ...values };
   }
   if (under(`${entity}careerTemplate.`)) {
+    const enemies = ATTACK_MODIFIER_FIELDS.find((entry) => entry.field === field);
+    if (enemies) return { section: 'Career & Advantages', label: `Attack against ${enemies.label}`, ...values };
+    if (field === 'SpellPointMultiplier') {
+      const format = (value: unknown) => {
+        const option = SPELL_POINT_MULTIPLIERS.find((entry) => entry.name === value);
+        return option ? `${option.multiplier} × INT` : formatValue(value);
+      };
+      return { section: 'Career & Advantages', label: 'Spell Point Multiplier', before: format(change.before), after: format(change.after) };
+    }
     return { section: 'Career & Advantages', label: spacedName(field), ...values };
   }
   if (under(`${entity}items.`) || under(`${entity}wagonItems.`)) {

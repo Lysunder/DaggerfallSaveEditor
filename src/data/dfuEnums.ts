@@ -68,6 +68,34 @@ export const CAREER_FLAG_FIELDS: Record<string, string[]> = {
   ExpertProficiencies: ['ShortBlades', 'LongBlades', 'HandToHand', 'Axes', 'BluntWeapons', 'MissileWeapons'],
 };
 
+/**
+ * DFCareer.SpellPointMultipliers, highest first. DFU saves the choice twice: this name in
+ * SpellPointMultiplier and the number in SpellPointMultiplierValue, which is the one the game uses.
+ */
+export const SPELL_POINT_MULTIPLIERS = [
+  { name: 'Times_3_00', multiplier: 3 },
+  { name: 'Times_2_00', multiplier: 2 },
+  { name: 'Times_1_75', multiplier: 1.75 },
+  { name: 'Times_1_50', multiplier: 1.5 },
+  { name: 'Times_1_00', multiplier: 1 },
+  { name: 'Times_0_50', multiplier: 0.5 },
+];
+
+/** DFCareer.AttackModifier: Bonus adds the character's level to damage against the group, Phobia subtracts it. */
+export const ATTACK_MODIFIERS = [
+  { value: 0, name: 'Normal' },
+  { value: 1, name: 'Bonus' },
+  { value: 2, name: 'Phobia' },
+];
+
+/** DFCareer fields holding an AttackModifier, with the enemies each covers. */
+export const ATTACK_MODIFIER_FIELDS = [
+  { field: 'UndeadAttackModifier', label: 'Undead' },
+  { field: 'DaedraAttackModifier', label: 'Daedra' },
+  { field: 'HumanoidAttackModifier', label: 'Humanoids' },
+  { field: 'AnimalsAttackModifier', label: 'Animals' },
+];
+
 /** Flag names from a stored value. Tolerates the ", " spacing older editor versions wrote. */
 export const parseFlags = (value: unknown): string[] =>
   typeof value === 'string' ? value.split(',').map((part) => part.trim()).filter(Boolean) : [];
@@ -85,6 +113,7 @@ const toName = (value: unknown, members: { value: number; name: string }[], alia
 
 export const weatherName = (value: unknown) => toName(value, WEATHER_TYPES, WEATHER_ALIASES);
 export const worldContextName = (value: unknown) => toName(value, WORLD_CONTEXTS);
+export const attackModifierName = (value: unknown) => toName(value, ATTACK_MODIFIERS);
 export const buildingTypeName = (value: unknown) => toName(value, BUILDING_TYPES);
 
 export interface EnumRepair {

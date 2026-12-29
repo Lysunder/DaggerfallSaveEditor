@@ -8,6 +8,7 @@ import { LEGAL_REP_MAX, LEGAL_REP_MIN, type RegionLegalRecord } from '../data/le
 import {
   findAfflictions, instancedBundles, maxVitals, referencedIdsWithin, type AfflictionKind, type EffectBundle,
 } from '../data/statusEffects';
+import { SPELL_POINT_MULTIPLIERS } from '../data/dfuEnums';
 import { clampInt } from '../utils/numbers';
 import type { NewItemData } from '../utils/itemBuilder';
 
@@ -149,10 +150,10 @@ export interface DFCareer {
   ExpertProficiencies: string;
   
   // Modifiers
-  UndeadAttackModifier: number;
-  DaedraAttackModifier: number;
-  HumanoidAttackModifier: number;
-  AnimalsAttackModifier: number;
+  UndeadAttackModifier: string;
+  DaedraAttackModifier: string;
+  HumanoidAttackModifier: string;
+  AnimalsAttackModifier: string;
   
   [key: string]: any;
 }
@@ -322,6 +323,8 @@ interface SaveStore {
   revertChange: (change: Change) => RevertResult;
   updatePlayerField: (field: keyof Omit<PlayerEntity, 'stats' | 'skills' | 'careerTemplate'>, value: number | string) => void;
   updateCareerField: (field: keyof DFCareer, value: any) => void;
+  /** Sets the spell point multiplier by its DFU name; its name and number are saved separately and must agree. */
+  setSpellPointMultiplier: (name: string) => void;
   updateStat: (stat: keyof Stats, value: number) => void;
   updateSkill: (skill: keyof Skills | string, value: number) => void;
   updateItem: (uid: number, updates: Partial<Item>) => void;
@@ -407,6 +410,15 @@ export const useSaveStore = create<SaveStore>()(
         if (state.saveData?.playerData?.playerEntity?.careerTemplate) {
           state.saveData.playerData.playerEntity.careerTemplate[field as keyof DFCareer] = value;
         }
+      }),
+
+    setSpellPointMultiplier: (name) =>
+      set((state) => {
+        const career = state.saveData?.playerData?.playerEntity?.careerTemplate;
+        const option = SPELL_POINT_MULTIPLIERS.find((entry) => entry.name === name);
+        if (!career || !option) return;
+        career.SpellPointMultiplier = option.name;
+        career.SpellPointMultiplierValue = option.multiplier;
       }),
 
     updateStat: (stat, value) =>
