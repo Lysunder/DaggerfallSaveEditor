@@ -87,6 +87,9 @@
 - **Spell Point Multiplier**: Change the class's spell point multiplier (0.5× to 3× Intelligence) in Career & Advantages.
 - **Bonus / Phobia**: Set a damage bonus or phobia against undead, daedra, humanoids and animals.
 
+🐛 **Bug Fixes:**
+- **Lost Ship and House Contents**: Saving any change could make items stored in containers on your ship, and in some houses, disappear from the game. The editor rounded the containers' long ID numbers, so Daggerfall Unity no longer recognised them. IDs are now kept exactly. Saves already affected aren't repaired: restore the oldest `bak_SaveData` backup in the save's folder.
+
 ### Version 1.0.11
 
 ✨ **New Features & Improvements:**

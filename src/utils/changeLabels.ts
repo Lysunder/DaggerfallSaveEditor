@@ -45,7 +45,7 @@ export const formatValue = (value: unknown): string => {
   if (value === undefined || value === null) return '(none)';
   if (typeof value === 'boolean') return value ? 'on' : 'off';
   if (typeof value === 'string') return value === '' ? '(none)' : value;
-  if (typeof value === 'number') return String(value);
+  if (typeof value === 'number' || typeof value === 'bigint') return String(value);
   if (Array.isArray(value)) return `${value.length} ${value.length === 1 ? 'entry' : 'entries'}`;
   return `${Object.keys(value as object).length} fields`;
 };

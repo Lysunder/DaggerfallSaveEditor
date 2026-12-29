@@ -13,6 +13,7 @@ import {
   screenshotPath,
   writeSettingsFile,
 } from './saveLocations';
+import { parseSaveJson, stringifySaveJson } from './saveJson';
 import type { AddLocationResult, LoadResult } from './saveTypes';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -154,20 +155,20 @@ async function reportRendererGone(details: Electron.RenderProcessGoneDetails) {
 // Loads SaveData.txt plus its optional sibling files. QuestData, NotebookData and SaveInfo are read-only.
 async function loadSaveFolder(filePath: string): Promise<LoadResult> {
   try {
-    const data = JSON.parse(await fs.readFile(filePath, 'utf-8'));
+    const data = parseSaveJson(await fs.readFile(filePath, 'utf-8'));
     writableSaveFiles.add(path.resolve(filePath));
 
     const dirPath = path.dirname(filePath);
-    const readSibling = async (fileName: string) => {
+    const readSibling = async (fileName: string, parse: (text: string) => any = JSON.parse) => {
       try {
         const raw = await fs.readFile(path.join(dirPath, fileName), 'utf-8');
-        return JSON.parse(raw);
+        return parse(raw);
       } catch {
         return null;
       }
     };
     const [factionData, questData, notebookData, saveInfo] = await Promise.all([
-      readSibling('FactionData.txt'),
+      readSibling('FactionData.txt', parseSaveJson),
       readSibling('QuestData.txt'),
       readSibling('NotebookData.txt'),
       readSibling('SaveInfo.txt'),
@@ -326,7 +327,7 @@ async function backupFile(filePath: string) {
 async function writeJsonAtomic(filePath: string, data: unknown) {
   const tempPath = `${filePath}.tmp`;
   try {
-    await fs.writeFile(tempPath, JSON.stringify(data, null, 2), 'utf-8');
+    await fs.writeFile(tempPath, stringifySaveJson(data), 'utf-8');
     await fs.rename(tempPath, filePath);
   } catch (error) {
     await fs.rm(tempPath, { force: true });

@@ -503,8 +503,10 @@ export const useSaveStore = create<SaveStore>()(
         // Take IDs from DFU's counter, as DaggerfallUnity.NextUID does, and move the counter past
         // them so the game doesn't hand the same ID to the next item it creates.
         const used = new Set([...(playerEntity.items ?? []), ...(playerEntity.wagonItems ?? [])].map((item) => item.uid));
-        // Without a usable counter, start after the highest item ID.
-        let next = Number.isSafeInteger(saveData.currentUID) ? saveData.currentUID! : Math.max(0, ...used) + 1;
+        // Without a usable counter, start after the highest item ID. IDs above 2^53 are BigInts
+        // (see electron/saveJson.ts) and can't clash with the ordinary numbers given out here.
+        const highest = [...used].reduce((max, uid) => (typeof uid === 'number' && uid > max ? uid : max), 0);
+        let next = Number.isSafeInteger(saveData.currentUID) ? saveData.currentUID! : highest + 1;
         const list = (playerEntity[target] ??= []);
         for (const item of newItems) {
           while (used.has(next)) next += 1;
